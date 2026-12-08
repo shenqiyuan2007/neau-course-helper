@@ -1,0 +1,23 @@
+# 运行数据：含加密后的账号密码与密钥，绝对不要提交
+data/
+*.db
+*.db-wal
+*.db-shm
+secret.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# 编辑器 / 工具
+.workbuddy/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log

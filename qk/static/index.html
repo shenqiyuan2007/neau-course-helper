@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>选课抢课面板 · 东北农业大学</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v4h-4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/></symbol>
+</svg>
+
+<div class="app">
+
+  <header class="appbar">
+    <div class="brand">
+      <span class="logo">抢</span>
+      <div class="brand-text">
+        <h1>选课抢课</h1>
+        <p>东北农业大学</p>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-page="home">
+        <svg class="i"><use href="#i-list"/></svg>账号与志愿
+      </button>
+      <button class="nav-item" data-page="manage">
+        <svg class="i"><use href="#i-sliders"/></svg>运行与设置
+      </button>
+      <button class="nav-item" data-page="records">
+        <svg class="i"><use href="#i-doc"/></svg>日志与结果
+      </button>
+    </nav>
+
+    <div class="appbar-actions">
+      <button class="btn ghost" id="btnLoginAll" title="预登录并预热课程列表">
+        <svg class="i"><use href="#i-bolt"/></svg><span>预登录+预热</span>
+      </button>
+      <button class="btn primary" id="btnStart" title="开始抢课">
+        <svg class="i"><use href="#i-play"/></svg><span>开始抢课</span>
+      </button>
+      <button class="btn danger" id="btnStop" disabled title="停止抢课">
+        <svg class="i"><use href="#i-stop"/></svg><span>停止</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="statusbar">
+    <span class="pill" id="chipOpen"><i class="dot"></i><span id="openText">未探测</span></span>
+    <span class="pill" id="chipPhase">阶段 <b id="phaseText">空闲</b></span>
+    <span class="pill">倒计时 <b id="countdown" class="num">--</b></span>
+    <span class="pill warn" id="chipClock" hidden></span>
+    <span class="pill danger" id="chipLink" hidden>重连中…</span>
+    <span class="grow"></span>
+    <span class="hint" id="runHint"></span>
+  </div>
+
+  <main class="content">
+
+    <!-- ================= 页面 1：账号与志愿 ================= -->
+    <section class="page" data-page="home">
+      <div class="split">
+
+        <aside class="card side-card">
+          <div class="card-head compact">
+            <h2>账号 <span class="count" id="accCount">0</span></h2>
+            <button class="icon-btn" id="btnToggleAdd" title="添加 / 导入账号">
+              <svg class="i"><use href="#i-plus"/></svg>
+            </button>
+          </div>
+          <div class="side-search">
+            <svg class="i"><use href="#i-search"/></svg>
+            <input id="accSearch" placeholder="搜索学号 / 姓名 / 班级" autocomplete="off">
+          </div>
+          <div class="acc-list" id="accList"></div>
+          <div class="side-foot">
+            <button class="link subtle" id="btnClearAccounts">清空全部账号</button>
+          </div>
+        </aside>
+
+        <div class="stack">
+
+          <section class="card">
+            <div class="card-head">
+              <div class="acc-title" id="accTitle">未选择账号</div>
+              <div class="card-tools">
+                <button class="btn sm" id="btnLoginOne">登录</button>
+                <button class="btn sm" id="btnSelected">已选 / 退课</button>
+                <button class="link danger" id="btnDelOne">删除</button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="empty" id="accEmpty">
+                <div class="empty-steps">
+                  <div><b>1</b> 添加或导入账号 <button class="link" id="btnEmptyAdd">立即添加</button></div>
+                  <div><b>2</b> 点搜索框列出本班课程，点选加入志愿</div>
+                  <div><b>3</b> 点右上「预登录 + 预热」，到点「开始抢课」</div>
+                </div>
+              </div>
+
+              <div id="accPanel" hidden>
+                <div class="meta" id="accMeta"></div>
+
+                <div class="search-wrap">
+                  <svg class="i"><use href="#i-search"/></svg>
+                  <input id="courseQuery" placeholder="点一下列出本班可选课程，或输入课程名 / 课程号 / 教师" autocomplete="off">
+                  <div class="dropdown" id="courseDropdown" hidden></div>
+                </div>
+
+                <div class="block-head">
+                  <h3>志愿队列</h3>
+                  <div class="card-tools">
+                    <button class="link" id="btnWishExcel">Excel 导入</button>
+                    <button class="link subtle" id="btnClearWishes">清空</button>
+                  </div>
+                </div>
+                <input type="file" id="wishFile" accept=".xls,.xlsx" hidden>
+                <div class="wish-list" id="wishList"></div>
+                <p class="note">按顺序逐个尝试，抢到即停。上传附件1 可按本班指定课序号一次生成整队。</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>实时余量</h2>
+                <p class="sub" id="quotaTs">尚未刷新</p>
+              </div>
+              <button class="btn sm" id="btnQuotaRefresh">
+                <svg class="i"><use href="#i-refresh"/></svg>刷新
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="quota-list" id="quotaList">
+                <div class="empty-cell">选择账号后显示各志愿的实时余量</div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 页面 2：运行与设置 ================= -->
+    <section class="page" data-page="manage" hidden>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-head"><h2>运行控制</h2></div>
+          <div class="card-body">
+            <div class="run-row">
+              <button class="btn primary lg" id="btnStart2">
+                <svg class="i"><use href="#i-play"/></svg>开始抢课
+              </button>
+              <button class="btn danger lg" id="btnStop2" disabled>
+                <svg class="i"><use href="#i-stop"/></svg>停止
+              </button>
+              <button class="btn ghost" id="btnRearm">
+                <svg class="i"><use href="#i-refresh"/></svg>重新武装
+              </button>
+            </div>
+            <div class="metrics" id="stats"></div>
+            <p class="note">「重新武装」用于清除一次性标记：跑完一轮后想再定时或再自动探测时点一下。</p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2>系统信息</h2></div>
+          <div class="card-body">
+            <div class="kv" id="sysInfo"></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>全局设置</h2>
+            <p class="sub">所有账号共用，改完点保存</p>
+          </div>
+          <button class="btn primary sm" id="btnSaveCfg">保存设置</button>
+        </div>
+        <div class="card-body">
+
+          <div class="field-group">
+            <h4>学期与定时</h4>
+            <div class="grid2">
+              <label class="span2">学期代码
+                <input id="cfgTerm" list="termList" placeholder="如 2026-2027-2-1">
+                <datalist id="termList"></datalist>
+              </label>
+              <label>定时开抢时间<input type="datetime-local" id="cfgStartAt" step="1"></label>
+              <label>开抢前预登录（秒）<input type="number" id="cfgPreloginLead" min="0" max="3600"></label>
+              <label>探测间隔（秒）<input type="number" id="cfgProbeInterval" min="2" max="600"></label>
+              <label>余量自动刷新（秒）<input type="number" id="cfgQuotaInterval" min="0" max="600"></label>
+            </div>
+            <div class="switches">
+              <label class="switch"><input type="checkbox" id="cfgAutoProbe"> 自动探测，开放后立即开抢</label>
+              <label class="switch"><input type="checkbox" id="cfgAutoRearm"> 全部失败后自动重新武装</label>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <h4>并发与重试</h4>
+            <div class="grid2">
+              <label class="span2">并发账号数 <b class="val" id="concVal">10</b>
+                <input type="range" id="cfgConcurrency" min="1" max="100">
+              </label>
+              <label>单次抢课时长（秒）<input type="number" id="cfgRunWindow" min="0" max="3600"></label>
+              <label>抢课轮数（0=不限）<input type="number" id="cfgRounds" min="0" max="50"></label>
+              <label>轮间隔（秒）<input type="number" id="cfgRoundInterval" min="0" max="60" step="0.1"></label>
+              <label>每志愿最多试几个课堂<input type="number" id="cfgMaxCandidates" min="1" max="20"></label>
+              <label class="span2">查询限速（次/秒，0=不限）<input type="number" id="cfgMaxRps" min="0" max="200"></label>
+            </div>
+            <p class="note">时间窗内持续重试，不会固定几轮就放弃。限速只作用于查询，提交不排队。</p>
+          </div>
+
+          <div class="field-group">
+            <h4>校验规则</h4>
+            <div class="switches">
+              <label class="switch"><input type="checkbox" id="cfgSkipNoQuota"> 实时余量为 0 的课堂直接跳过</label>
+              <label class="switch"><input type="checkbox" id="cfgUseClassMap"> 按班级对照表限制课序号与时间</label>
+              <label class="switch"><input type="checkbox" id="cfgCheckClass"> 校验课程允许班级</label>
+              <label class="switch"><input type="checkbox" id="cfgCheckConflict"> 检测上课时间冲突</label>
+              <label class="switch"><input type="checkbox" id="cfgVerifyAfter"> 抢到后自动核对结果</label>
+            </div>
+          </div>
+
+          <p class="note" id="cfgSaved"></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>班级对照表</h2>
+            <p class="sub">附件1：班级 → 指定课序号 / 上课时间</p>
+          </div>
+          <div class="card-tools">
+            <input type="file" id="classMapFile" accept=".xls,.xlsx">
+            <button class="btn sm" id="btnClassMapUpload">
+              <svg class="i"><use href="#i-upload"/></svg>导入
+            </button>
+            <button class="link subtle" id="btnClassMapClear">清除</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="note" id="classMapInfo">未导入。导入后，每个账号只会提交其班级指定课序号、且上课时间一致的课堂。</p>
+        </div>
+      </section>
+
+    </section>
+
+    <!-- ================= 页面 3：日志与结果 ================= -->
+    <section class="page" data-page="records" hidden>
+      <section class="card">
+        <div class="tabs">
+          <button class="tab active" data-tab="board">抢课看板</button>
+          <button class="tab" data-tab="logs">实时日志</button>
+          <button class="tab" data-tab="results">抢课结果</button>
+          <span class="grow"></span>
+          <span class="tabs-tools">
+            <a class="btn sm" href="/api/export.csv">导出 CSV</a>
+            <a class="btn sm" href="/api/export.xlsx">导出 Excel</a>
+          </span>
+        </div>
+
+        <div class="tab-panel" data-panel="board">
+          <div class="table-wrap tall">
+            <table class="table" id="boardTable">
+              <thead>
+                <tr><th>学号</th><th>姓名</th><th>班级</th><th>状态</th><th>当前志愿</th>
+                    <th>余量</th><th>尝试</th><th>首包</th><th>耗时</th><th>消息</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="logs" hidden>
+          <div class="toolbar">
+            <select id="logFilter" class="sm">
+              <option value="">全部级别</option>
+              <option value="success">成功</option>
+              <option value="info">信息</option>
+              <option value="warn">警告</option>
+              <option value="error">错误</option>
+            </select>
+            <label class="check"><input type="checkbox" id="logAuto" checked> 自动滚动</label>
+            <span class="grow"></span>
+            <button class="link subtle" id="btnClearLogs">清空日志</button>
+          </div>
+          <div class="logs" id="logs"></div>
+        </div>
+
+        <div class="tab-panel" data-panel="results" hidden>
+          <div class="toolbar">
+            <span class="grow"></span>
+            <button class="link subtle" id="btnClearResults">清空记录</button>
+          </div>
+          <div class="table-wrap tall">
+            <table class="table" id="resultTable">
+              <thead>
+                <tr><th>时间</th><th>学号</th><th>姓名</th><th>志愿</th><th>课程号</th><th>课序号</th>
+                    <th>课程名</th><th>状态</th><th>详情</th><th>耗时</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ 添加 / 导入账号 ============ -->
+<div class="modal" id="accModal" hidden>
+  <div class="modal-box">
+    <header class="modal-head">
+      <div>
+        <h3>添加账号</h3>
+        <p>单个添加 / 批量粘贴 / 上传文件</p>
+      </div>
+      <button class="icon-btn" id="closeAcc" title="关闭">
+        <svg class="i"><use href="#i-x"/></svg>
+      </button>
+    </header>
+
+    <div class="seg" id="accSeg">
+      <button class="seg-item active" data-atab="single">单个添加</button>
+      <button class="seg-item" data-atab="bulk">批量粘贴</button>
+      <button class="seg-item" data-atab="file">上传文件</button>
+    </div>
+
+    <div class="modal-body" id="addPanel">
+      <div class="ap" data-ap="single">
+        <div class="grid2">
+          <label>学号<input id="accUser" placeholder="A + 数字，如 A09250074" autocomplete="off"></label>
+          <label>密码<input id="accPwd" type="password" placeholder="教务系统密码" autocomplete="off"></label>
+          <label class="span2">备注（可选）<input id="accNote" placeholder="如：本人 / 室友" autocomplete="off"></label>
+        </div>
+        <button class="btn primary block" id="btnAddAccount">添加账号</button>
+      </div>
+
+      <div class="ap" data-ap="bulk" hidden>
+        <label class="full">每行一个：<code>学号,密码</code>
+          <textarea id="accBulk" rows="7" placeholder="A09250074,密码&#10;A09250075,密码"></textarea>
+        </label>
+        <button class="btn primary block" id="btnImport">导入</button>
+      </div>
+
+      <div class="ap" data-ap="file" hidden>
+        <label class="full">支持 .xlsx / .csv / .txt，第一列学号，第二列密码
+          <input type="file" id="accFile" accept=".xlsx,.csv,.txt">
+        </label>
+        <button class="btn primary block" id="btnImportFile">导入文件</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 已选课程 / 退课 ============ -->
+<div class="modal" id="selectedModal" hidden>
+  <div class="modal-box wide">
+    <header class="modal-head">
+      <div>
+        <h3 id="selectedTitle">已选课程</h3>
+        <p id="selectedTotal"></p>
+      </div>
+      <button class="icon-btn" id="closeSelected" title="关闭">
+        <svg class="i"><use href="#i-x"/></svg>
+      </button>
+    </header>
+    <div class="modal-body">
+      <div class="table-wrap">
+        <table class="table" id="selectedTable">
+          <thead>
+            <tr><th>课程号</th><th>课序号</th><th>课程名</th><th>学分</th><th>教师</th><th>周次</th>
+                <th>星期</th><th>节次</th><th>教室</th><th>操作</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

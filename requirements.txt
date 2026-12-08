@@ -1,0 +1,5 @@
+requests>=2.28
+ddddocr>=1.4
+cryptography>=41.0
+openpyxl>=3.1
+xlrd>=2.0

@@ -1,0 +1,15 @@
+# 统一换行符，避免跨平台踩坑
+* text=auto eol=lf
+
+# Windows 批处理必须 CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# macOS / Linux 启动脚本必须 LF
+*.command text eol=lf
+*.sh text eol=lf
+
+*.png binary
+*.jpg binary
+*.xlsx binary
+*.xls binary
