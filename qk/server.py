@@ -211,7 +211,7 @@ class Handler(BaseHTTPRequestHandler):
         u = (b.get("username") or "").strip().upper()
         pw = b.get("password") or ""
         if not USERNAME_RE.match(u):
-            return self._send_json({"ok": False, "msg": "学号格式应为 A + 数字，例如 A09250074"})
+            return self._send_json({"ok": False, "msg": "学号格式应为 A + 数字，例如 A12345678"})
         if not pw:
             return self._send_json({"ok": False, "msg": "密码不能为空"})
         created = store.upsert_account(u, pw, b.get("note", ""))
